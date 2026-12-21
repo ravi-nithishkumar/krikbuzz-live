@@ -1,0 +1,30 @@
+# Optional G1 horizontal scaling reference: 2 app instances + Redis Pub/Sub
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app-1:
+    build: .
+    environment:
+      - PORT=3000
+      - INSTANCE_ID=app-1
+      - REDIS_URL=redis://redis:6379
+      - SIM_INTERVAL_MS=2500
+    ports:
+      - "3001:3000"
+    depends_on:
+      - redis
+
+  app-2:
+    build: .
+    environment:
+      - PORT=3000
+      - INSTANCE_ID=app-2
+      - REDIS_URL=redis://redis:6379
+      - SIM_INTERVAL_MS=0
+    ports:
+      - "3002:3000"
+    depends_on:
+      - redis

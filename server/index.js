@@ -30,7 +30,17 @@ export function createApp(options = {}) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
-  app.use(cors());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        // Allow same-origin / server-to-server / curl requests without an Origin header
+        if (!origin || config.allowedOrigins.length === 0) return callback(null, true);
+        if (config.allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
+      credentials: true
+    })
+  );
   app.use(express.json({ limit: '1mb' }));
 
   const server = http.createServer(app);

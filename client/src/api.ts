@@ -49,6 +49,9 @@ export function loadOfflineScorecard(): { scorecard: Scorecard; savedAt: number 
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const WS_BASE = (import.meta.env.VITE_WS_URL || '').replace(/\/$/, '');
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const { token } = getStoredAuth();
   const headers: Record<string, string> = {
@@ -58,7 +61,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`) as Error & { status?: number };
@@ -177,8 +180,11 @@ export function formatBallBadge(ball: Ball): { label: string; cls: string } {
 }
 
 export function getWsUrl(matchId: string, since: number | null) {
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const qs = new URLSearchParams({ matchId });
   if (since !== null && since >= 0) qs.set('since', String(since));
+  if (WS_BASE) {
+    return `${WS_BASE}/ws?${qs.toString()}`;
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws?${qs.toString()}`;
 }

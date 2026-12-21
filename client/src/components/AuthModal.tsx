@@ -164,17 +164,16 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
           </button>
         </form>
 
-        <div className="mt-4 rounded-xl border border-white/5 bg-surface-0/70 p-3 text-[11px] text-slate-400">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-300">
-            <Shield className="h-3.5 w-3.5 text-amber-400" /> Demo staff credentials
+        {import.meta.env.DEV && (
+          <div className="mt-4 rounded-xl border border-white/5 bg-surface-0/70 p-3 text-[11px] text-slate-400">
+            <div className="flex items-center gap-1.5 font-semibold text-slate-300">
+              <Shield className="h-3.5 w-3.5 text-amber-400" /> Local dev staff accounts
+            </div>
+            <p className="mt-1 font-mono text-slate-400">
+              Configured via ADMIN_EMAIL / ADMIN_PASSWORD env vars
+            </p>
           </div>
-          <p className="mt-1 font-mono text-slate-400">
-            Admin: admin@krikbuzz.live / admin123
-          </p>
-          <p className="font-mono text-slate-400">
-            Mod: mod@krikbuzz.live / mod123
-          </p>
-        </div>
+        )}
       </div>
     </div>
   );

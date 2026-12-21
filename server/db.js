@@ -201,35 +201,42 @@ export function createDatabase(dbPath, seedConfig = {}) {
     // non-fatal if already migrated
   }
 
-  // Seed admin user, moderator user & demo match
-  const adminEmail = (seedConfig.adminEmail || 'admin@krikbuzz.live').toLowerCase();
-  const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
-  if (!existingAdmin) {
-    db.prepare(
-      'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(
-      'user-admin-seed',
-      adminEmail,
-      seedConfig.adminName || 'Match Admin',
-      hashPassword(seedConfig.adminPassword || 'admin123'),
-      'admin',
-      Date.now()
-    );
+  // Seed admin user & moderator user only when credentials are configured
+  // (in development config supplies local defaults; in production env vars are required)
+  const adminEmail = (seedConfig.adminEmail || '').toLowerCase();
+  const adminPassword = seedConfig.adminPassword || '';
+  if (adminEmail && adminPassword) {
+    const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
+    if (!existingAdmin) {
+      db.prepare(
+        'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(
+        'user-admin-seed',
+        adminEmail,
+        seedConfig.adminName || 'Match Admin',
+        hashPassword(adminPassword),
+        'admin',
+        Date.now()
+      );
+    }
   }
 
-  const modEmail = (seedConfig.modEmail || 'mod@krikbuzz.live').toLowerCase();
-  const existingMod = db.prepare('SELECT id FROM users WHERE email = ?').get(modEmail);
-  if (!existingMod) {
-    db.prepare(
-      'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(
-      'user-mod-seed',
-      modEmail,
-      'Chat Moderator',
-      hashPassword(seedConfig.modPassword || 'mod123'),
-      'moderator',
-      Date.now()
-    );
+  const modEmail = (seedConfig.modEmail || '').toLowerCase();
+  const modPassword = seedConfig.modPassword || '';
+  if (modEmail && modPassword) {
+    const existingMod = db.prepare('SELECT id FROM users WHERE email = ?').get(modEmail);
+    if (!existingMod) {
+      db.prepare(
+        'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(
+        'user-mod-seed',
+        modEmail,
+        'Chat Moderator',
+        hashPassword(modPassword),
+        'moderator',
+        Date.now()
+      );
+    }
   }
 
   const existingDemo = db.prepare('SELECT id FROM matches WHERE id = ?').get('demo');

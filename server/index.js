@@ -19,7 +19,9 @@ export function createApp(options = {}) {
   const db = createDatabase(dbPath, {
     adminEmail: config.adminEmail,
     adminPassword: config.adminPassword,
-    adminName: config.adminName
+    adminName: config.adminName,
+    modEmail: config.modEmail,
+    modPassword: config.modPassword
   });
 
   const app = express();
@@ -466,10 +468,14 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve
 if (isMain) {
   const { server, db, hub, simulator } = createApp();
   server.listen(config.port, config.host, () => {
-    console.log(`\n🏏 Krikbuzz Live server running on http://localhost:${config.port}`);
+    console.log(`\n🏏 Krikbuzz Live server running on http://localhost:${config.port} (${config.nodeEnv})`);
     console.log(`   WebSocket hub: ws://localhost:${config.port}/ws?matchId=demo`);
     console.log(`   Demo simulator: every ${config.simIntervalMs}ms (always-live match id: demo)`);
-    console.log(`   Admin login: ${config.adminEmail} / ${config.adminPassword}\n`);
+    if (!config.isProd && config.adminEmail) {
+      console.log(`   Dev admin account configured: ${config.adminEmail}\n`);
+    } else {
+      console.log(`   Production mode: secrets loaded from environment variables.\n`);
+    }
   });
 
   const shutdown = () => {

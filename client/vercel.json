@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/((?!api/|ws).*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://krikbuzz-live-api-mkfp.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/|ws).*)",
+      "destination": "/index.html"
+    }
   ]
 }

@@ -20,7 +20,7 @@ export const config = {
   isProd,
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/$/, ''))
     .filter(Boolean),
   jwtSecret: process.env.JWT_SECRET || 'krikbuzz-dev-secret-change-in-production',
   dbPath: process.env.DB_PATH

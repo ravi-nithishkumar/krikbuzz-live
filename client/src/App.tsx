@@ -91,7 +91,7 @@ export default function App() {
         lastSeqRef.current = sc.lastSeq;
       }
       setLoadError(null);
-    } catch {
+    } catch (err) {
       const cached = loadOfflineScorecard();
       if (cached) {
         setScorecard(cached.scorecard);
@@ -99,7 +99,11 @@ export default function App() {
         setOfflineCachedAt(cached.savedAt);
         setLoadError(null);
       } else {
-        setLoadError('Could not reach Krikbuzz Live server. Retrying...');
+        setLoadError(
+          err instanceof Error && err.message
+            ? err.message
+            : 'Could not reach Krikbuzz Live server. Please retry.'
+        );
       }
     }
   }, []);
@@ -495,9 +499,19 @@ export default function App() {
         {loadError && !scorecard && (
           <div
             role="alert"
-            className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center text-sm text-red-200"
+            className="flex flex-col items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center text-sm text-red-200"
           >
-            {loadError}
+            <p className="max-w-xl leading-relaxed">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadError(null);
+                refreshScorecard();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/40 bg-red-500/20 px-4 py-1.5 text-xs font-semibold text-red-100 transition hover:bg-red-500/30"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
           </div>
         )}
 

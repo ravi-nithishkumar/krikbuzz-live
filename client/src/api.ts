@@ -49,26 +49,83 @@ export function loadOfflineScorecard(): { scorecard: Scorecard; savedAt: number 
   }
 }
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-const WS_BASE = (import.meta.env.VITE_WS_URL || '').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const EXPLICIT_WS_BASE = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/$/, '');
+
+function resolveWsBase(): string {
+  if (EXPLICIT_WS_BASE) return EXPLICIT_WS_BASE;
+  if (API_BASE) {
+    return API_BASE.replace(/^https:\/\//i, 'wss://').replace(/^http:\/\//i, 'ws://');
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}`;
+}
+
+export class ApiError extends Error {
+  status?: number;
+  contentType?: string;
+
+  constructor(message: string, status?: number, contentType?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.contentType = contentType;
+  }
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const { token } = getStoredAuth();
   const headers: Record<string, string> = {
+    Accept: 'application/json',
     'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {})
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+
+  const url = `${API_BASE}${path}`;
+  const res = await fetch(url, { ...options, headers });
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  const isJson = contentType.includes('application/json') || contentType.includes('+json');
+
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`) as Error & { status?: number };
-    err.status = res.status;
-    throw err;
+    let errorMessage = `Request failed (${res.status} ${res.statusText || 'Error'})`;
+    if (isJson) {
+      const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (errData?.error) errorMessage = errData.error;
+    } else if (contentType.includes('text/html')) {
+      errorMessage = `API returned HTML instead of JSON for ${path} (HTTP ${res.status}). Check that VITE_API_URL points to the deployed backend server.`;
+    } else {
+      const bodyText = (await res.text().catch(() => '')).trim();
+      if (bodyText) {
+        errorMessage = `${errorMessage}: ${bodyText.slice(0, 140)}`;
+      }
+    }
+    throw new ApiError(errorMessage, res.status, contentType);
   }
-  return data as T;
+
+  if (!isJson) {
+    const snippet = (await res.text().catch(() => '')).trim().slice(0, 80);
+    if (contentType.includes('text/html') || /^<!doctype|^<html/i.test(snippet)) {
+      throw new ApiError(
+        `Received HTML instead of JSON from ${url} (HTTP ${res.status}). Verify VITE_API_URL is set to your backend API URL and not the frontend domain.`,
+        res.status,
+        contentType || 'text/html'
+      );
+    }
+    throw new ApiError(
+      `Unexpected non-JSON response (${contentType || 'unknown content-type'}) from ${path}.`,
+      res.status,
+      contentType
+    );
+  }
+
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new ApiError(`Invalid JSON received from ${path}.`, res.status, contentType);
+  }
 }
 
 export const api = {
@@ -182,9 +239,5 @@ export function formatBallBadge(ball: Ball): { label: string; cls: string } {
 export function getWsUrl(matchId: string, since: number | null) {
   const qs = new URLSearchParams({ matchId });
   if (since !== null && since >= 0) qs.set('since', String(since));
-  if (WS_BASE) {
-    return `${WS_BASE}/ws?${qs.toString()}`;
-  }
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${proto}//${window.location.host}/ws?${qs.toString()}`;
+  return `${resolveWsBase()}/ws?${qs.toString()}`;
 }

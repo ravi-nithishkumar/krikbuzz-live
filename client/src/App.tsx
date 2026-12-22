@@ -14,7 +14,8 @@ import {
   RefreshCw,
   ClipboardList,
   User as UserIcon,
-  TrendingUp
+  TrendingUp,
+  Eye
 } from 'lucide-react';
 import {
   api,
@@ -435,13 +436,21 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
-              >
-                <LogIn className="h-3.5 w-3.5" /> Sign in
-              </button>
+              <div className="flex items-center gap-2">
+                <span
+                  aria-label="Guest Mode active"
+                  className="hidden items-center gap-1 rounded-full border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-300 sm:inline-flex"
+                >
+                  <Eye className="h-3 w-3" /> Guest Mode
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+                >
+                  <LogIn className="h-3.5 w-3.5" /> Sign in
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -449,6 +458,30 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-4xl space-y-4 px-4 pb-16 pt-4">
+        {!user && (
+          <div
+            role="status"
+            aria-label="Guest Mode indicator"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3 py-2 text-xs text-sky-100"
+          >
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                <Eye className="h-3 w-3" /> Guest Mode
+              </span>
+              <span className="text-slate-300">
+                Browsing live match publicly. Sign in to predict or chat.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="shrink-0 font-semibold text-emerald-300 transition hover:text-emerald-200 hover:underline"
+            >
+              Sign in →
+            </button>
+          </div>
+        )}
+
         {replayedCount > 0 && (
           <div
             role="status"

@@ -96,7 +96,9 @@ export function PredictPanel({
 
         {!user ? (
           <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-surface-0/60 p-4 text-center">
-            <p className="text-xs text-slate-300">Sign in to lock your prediction for Over {nextOver ?? '—'}.</p>
+            <p className="text-xs text-slate-300">
+              You&apos;re in <span className="font-semibold text-sky-300">Guest Mode</span>. Sign in to lock your prediction for Over {nextOver ?? '—'}.
+            </p>
             <button
               type="button"
               onClick={onOpenAuth}

@@ -19,12 +19,15 @@ export function ProfilePanel({
   if (!user) {
     return (
       <div className="rounded-2xl border border-white/10 bg-surface-1 p-8 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
           <UserIcon className="h-6 w-6" />
         </div>
-        <h3 className="text-base font-bold text-white">Your Fan Profile</h3>
+        <span className="mb-2 inline-flex items-center rounded-full border border-sky-400/25 bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+          Guest Mode
+        </span>
+        <h3 className="text-base font-bold text-white">Browsing as Guest</h3>
         <p className="mx-auto mt-1 max-w-sm text-xs text-slate-400">
-          Sign in or create an account to track your prediction accuracy, rank on the leaderboard, and save your match stats.
+          You have full access to live scores, commentary, scorecard, AI insights, and the public leaderboard. Sign in to submit predictions, send chat messages, and track your rank.
         </p>
         <button
           type="button"

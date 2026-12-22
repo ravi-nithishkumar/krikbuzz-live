@@ -152,7 +152,7 @@ export function ChatPanel({
           value={text}
           maxLength={300}
           onChange={(e) => setText(e.target.value)}
-          placeholder={user ? 'Send a message to the stadium...' : 'Sign in to join the chat'}
+          placeholder={user ? 'Send a message to the stadium...' : 'Guest Mode · Sign in to send chat messages'}
           aria-label="Chat message"
           className="flex-1 rounded-xl border border-white/10 bg-surface-0 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500/60"
         />

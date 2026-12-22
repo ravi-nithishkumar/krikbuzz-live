@@ -33,14 +33,27 @@ export function createApp(options = {}) {
     next();
   });
   app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow same-origin / server-to-server / curl requests without an Origin header
-        if (!origin || config.allowedOrigins.length === 0) return callback(null, true);
-        if (config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error(`Origin ${origin} not allowed by CORS`));
-      },
-      credentials: true
+    '/api',
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+      let isSameOrigin = false;
+      if (origin && reqHost) {
+        try {
+          isSameOrigin = new URL(origin).host === reqHost;
+        } catch {
+          isSameOrigin = false;
+        }
+      }
+      const allowed =
+        !origin ||
+        isSameOrigin ||
+        config.allowedOrigins.length === 0 ||
+        config.allowedOrigins.includes(origin);
+      if (allowed) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
     })
   );
   app.use(express.json({ limit: '1mb' }));

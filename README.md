@@ -2,11 +2,6 @@
 
 A mobile-first, real-time cricket match centre featuring public **Guest Mode** browsing, sub-second WebSocket fan-out, ordered reconnect replay, grounded AI commentary, over-by-over predictions with a live leaderboard, AI-moderated fan chat, grounded "Ask the Match" Q&A (text + voice), wicket browser notifications, and an offline-capable PWA scorecard.
 
-## Live URLs
-- **Frontend (Vercel):** https://krikbuzz-live.vercel.app/
-- **Repository (GitHub):** https://github.com/ravi-nithishkumar/krikbuzz-live
-- **Backend (Render):** Pending live redeploy verification after fixing `render.yaml` (`NODE_VERSION=22` and `--include=dev` build flags). Configure `VITE_API_URL` and `VITE_WS_URL` on Vercel to point at the deployed Render URL.
-
 ## Key Features
 - **Public Guest Mode:** Opens directly to the Live Match dashboard with a clear Guest Mode indicator and optional **Sign in** button. Guests can view the live scoreboard, ball-by-ball feed, scorecard, match insights, Ask AI, and public leaderboard without signing in.
 - **Role-Based Auth (Server-Enforced):** Public signup always creates role `fan`. Predictions and sending fan chat require Bearer JWT auth (`401` otherwise). Moderation (`moderator`/`admin`) and match simulation (`admin`) enforce RBAC on the server (`403` otherwise).

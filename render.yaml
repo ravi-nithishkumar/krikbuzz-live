@@ -3,19 +3,33 @@ services:
     name: krikbuzz-live-api
     env: node
     plan: free
-    buildCommand: npm install && npm --prefix client install && npm run build
+    buildCommand: npm install --include=dev && npm --prefix client install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
       - key: JWT_SECRET
         generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://krikbuzz-live.vercel.app
       - key: SIM_INTERVAL_MS
         value: "2500"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MOD_EMAIL
+        sync: false
+      - key: MOD_PASSWORD
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: DATABASE_URL
+      - key: OPENROUTER_API_KEY
         sync: false

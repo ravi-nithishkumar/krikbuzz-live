@@ -2,6 +2,12 @@
 
 A mobile-first, real-time cricket match centre featuring public **Guest Mode** browsing, sub-second WebSocket fan-out, ordered reconnect replay, grounded AI commentary, over-by-over predictions with a live leaderboard, AI-moderated fan chat, grounded "Ask the Match" Q&A (text + voice), wicket browser notifications, and an offline-capable PWA scorecard.
 
+## Live Demo
+
+- **Live Project URL:** https://krikbuzz-live-api-mkfp.onrender.com/
+
+Open the live link directly to access the live cricket dashboard in **Guest Mode** without signing in—including the live scoreboard, ball-by-ball commentary, scorecard, match insights, Ask AI, and public leaderboard. Signing in is optional and only required for submitting predictions and sending fan chat messages.
+
 ## Key Features
 - **Public Guest Mode:** Opens directly to the Live Match dashboard with a clear Guest Mode indicator and optional **Sign in** button. Guests can view the live scoreboard, ball-by-ball feed, scorecard, match insights, Ask AI, and public leaderboard without signing in.
 - **Role-Based Auth (Server-Enforced):** Public signup always creates role `fan`. Predictions and sending fan chat require Bearer JWT auth (`401` otherwise). Moderation (`moderator`/`admin`) and match simulation (`admin`) enforce RBAC on the server (`403` otherwise).

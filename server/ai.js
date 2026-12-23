@@ -432,10 +432,16 @@ function deterministicMatchAnswer(question, scorecard, balls) {
   // Run rate / target / score
   if (/\b(score|runs|wickets|overs|run rate|rrr|crr|target|need|status|summary|how many|who is winning)\b/.test(q)) {
     const base = `${active.battingTeam} are ${active.runs}/${active.wickets} in ${active.overs} overs (run rate ${active.runRate}).`;
-    const chase =
-      scorecard.score.target !== null
-        ? ` Target is ${scorecard.score.target}; they need ${scorecard.score.runsNeeded} runs from ${scorecard.score.ballsRemaining} balls (RRR ${scorecard.score.requiredRunRate}).`
-        : '';
+    let chase = '';
+    if (scorecard.score.target !== null) {
+      if (scorecard.score.runsNeeded !== null && scorecard.score.runsNeeded <= 0) {
+        chase = ` Target ${scorecard.score.target} has been reached.`;
+      } else if (scorecard.score.ballsRemaining === 0 || scorecard.score.requiredRunRate === null) {
+        chase = ` Target was ${scorecard.score.target}; they finished ${scorecard.score.runsNeeded} runs short.`;
+      } else {
+        chase = ` Target is ${scorecard.score.target}; they need ${scorecard.score.runsNeeded} runs from ${scorecard.score.ballsRemaining} balls (RRR ${scorecard.score.requiredRunRate}).`;
+      }
+    }
     return {
       answer: base + chase,
       grounded: true,

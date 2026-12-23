@@ -453,6 +453,11 @@ export function createApp(options = {}) {
     });
   });
 
+  // Never return HTML for unknown /api/* routes
+  app.use('/api', (req, res) => {
+    return res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
+  });
+
   // Serve built React frontend in production if present
   const clientDist = path.join(ROOT_DIR, 'client', 'dist');
   if (fs.existsSync(clientDist)) {

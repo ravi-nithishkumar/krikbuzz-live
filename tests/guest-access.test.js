@@ -229,6 +229,13 @@ test('Guest public browsing works and protected APIs enforce server-side auth', 
     });
     assert.equal(connectedMsg.type, 'connected');
     assert.equal(connectedMsg.matchId, 'demo');
+
+    // --- 6. Unknown /api/* routes return JSON 404 (never HTML) ---
+    const missingApi = await fetch(`${srv.baseUrl}/api/nonexistent-route`);
+    assert.equal(missingApi.status, 404);
+    assert.ok((missingApi.headers.get('content-type') || '').includes('application/json'));
+    const missingBody = await missingApi.json();
+    assert.equal(typeof missingBody.error, 'string');
   } finally {
     await srv.cleanup();
   }

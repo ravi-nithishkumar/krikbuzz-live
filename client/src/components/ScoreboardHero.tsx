@@ -57,9 +57,11 @@ export function ScoreboardHero({
     }
   }
 
+  const isFinal = match.status === 'completed' && Boolean(match.result);
+
   const chaseText =
-    match.status === 'completed' && match.result
-      ? match.result
+    isFinal
+      ? match.result!
       : score.target !== null
         ? `${match.battingTeam} need ${score.runsNeeded} runs in ${score.ballsRemaining} balls (RRR ${score.requiredRunRate?.toFixed(2)})`
         : match.toss;
@@ -76,15 +78,15 @@ export function ScoreboardHero({
         <div className="flex items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-bold uppercase tracking-wider ${
-              match.status === 'completed'
+              isFinal
                 ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30'
                 : 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30'
             }`}
           >
-            {match.status !== 'completed' && (
+            {!isFinal && (
               <span className="h-1.5 w-1.5 animate-pulse-live rounded-full bg-emerald-400" />
             )}
-            {match.status === 'completed' ? 'FINAL' : `LIVE · INN ${match.currentInnings}`}
+            {isFinal ? 'FINAL' : `LIVE · INN ${match.currentInnings}`}
           </span>
           <span className="font-medium text-slate-300">{match.format}</span>
           <span className="hidden text-slate-500 sm:inline">•</span>

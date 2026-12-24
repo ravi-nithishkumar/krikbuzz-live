@@ -84,12 +84,15 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
   let demoTimer = null;
   let pauseTicks = 0;
 
-  async function finalizeInningsSummary(match, inningsData) {
+  async function finalizeInningsSummary(match, inningsData, cycleAtCall) {
     const summary = await generateInningsSummary(inningsData, match);
+    const latestMatch = db.getMatch(match.id);
+    if (!latestMatch || latestMatch.cycle !== cycleAtCall) return null;
     const saved = db.saveInningsSummary({ matchId: match.id, ...summary });
     hub.broadcast(match.id, {
       type: 'innings_summary',
       matchId: match.id,
+      cycle: cycleAtCall,
       summary: saved
     });
     return saved;
@@ -99,10 +102,7 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
     let match = db.getMatch(matchId);
     if (!match) throw new Error(`Match "${matchId}" not found.`);
 
-    const existingBalls = db.getAllBalls(matchId);
-    const summaries = db.getInningsSummaries(matchId);
-
-    // Handle match completed -> restart cycle for always-live demo
+    // Handle match completed -> restart cycle for always-live demo BEFORE reading balls/summaries
     if (match.status === 'completed') {
       const nextCycle = (match.cycle || 1) + 1;
       const battingFirst = nextCycle % 2 === 1 ? match.team_a_short : match.team_b_short;
@@ -118,6 +118,10 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
         battingFirst
       });
     }
+
+    const cycleAtStart = match.cycle || 1;
+    const existingBalls = db.getAllBalls(matchId);
+    const summaries = db.getInningsSummaries(matchId);
 
     const scorecardBefore = computeScorecard(match, existingBalls, summaries);
     const active = scorecardBefore.activeInnings;
@@ -173,10 +177,13 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
     })
       .then((res) => {
         if (!res?.text) return;
+        const latestMatch = db.getMatch(matchId);
+        if (!latestMatch || latestMatch.cycle !== cycleAtStart) return;
         db.updateBallCommentary(matchId, inserted.seq, res.text, res.source);
         hub.broadcast(matchId, {
           type: 'ball_commentary',
           matchId,
+          cycle: cycleAtStart,
           seq: inserted.seq,
           commentary: res.text,
           commentarySource: res.source
@@ -232,7 +239,7 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
         }
       }
       db.updateMatch(matchId, { current_innings: 2 });
-      finalizeInningsSummary(match, afterInnings).catch(() => {});
+      finalizeInningsSummary(match, afterInnings, cycleAtStart).catch(() => {});
       hub.broadcast(matchId, {
         type: 'innings_break',
         matchId,
@@ -262,7 +269,7 @@ export function createMatchSimulator({ db, hub, intervalMs = 2500 }) {
         result = `${inn1.battingTeam} won by ${inn1.runs - inn2.runs} run${inn1.runs - inn2.runs === 1 ? '' : 's'}`;
       }
       db.updateMatch(matchId, { status: 'completed', result });
-      finalizeInningsSummary(match, afterInnings).catch(() => {});
+      finalizeInningsSummary(match, afterInnings, cycleAtStart).catch(() => {});
       hub.broadcast(matchId, {
         type: 'match_completed',
         matchId,

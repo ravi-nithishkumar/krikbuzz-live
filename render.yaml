@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
-        value: https://krikbuzz-live.vercel.app
+        value: https://krikbuzz-live-orcin.vercel.app,https://krikbuzz-live.vercel.app
       - key: SIM_INTERVAL_MS
         value: "2500"
       - key: ADMIN_EMAIL

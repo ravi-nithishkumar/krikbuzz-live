@@ -18,10 +18,16 @@ export const config = {
   host: process.env.HOST || '0.0.0.0',
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd,
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim().replace(/\/$/, ''))
-    .filter(Boolean),
+  allowedOrigins: Array.from(
+    new Set([
+      ...(process.env.ALLOWED_ORIGINS || '')
+        .split(',')
+        .map((o) => o.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+      'https://krikbuzz-live-orcin.vercel.app',
+      'https://krikbuzz-live.vercel.app'
+    ])
+  ),
   jwtSecret: process.env.JWT_SECRET || 'krikbuzz-dev-secret-change-in-production',
   dbPath: process.env.DB_PATH
     ? path.resolve(ROOT_DIR, process.env.DB_PATH)

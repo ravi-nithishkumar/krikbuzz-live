@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     Guest["Guest / Fan Browser\n(React + Vite + Tailwind PWA)"]
-    Vercel["Vercel\n(krikbuzz-live.vercel.app)"]
+    Vercel["Vercel\n(krikbuzz-live-orcin.vercel.app)"]
     API["Express API Server\n(Node >= 22.5, 0.0.0.0:PORT)"]
     WS["WebSocket Hub\n/ws?matchId=<id>&since=<seq>"]
     Sim["Match Simulator\n(always-live demo loop)"]

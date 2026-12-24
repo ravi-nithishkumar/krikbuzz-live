@@ -4,7 +4,7 @@ A mobile-first, real-time cricket match centre featuring public **Guest Mode** b
 
 ## Live Demo
 
-- **Live Project URL:** https://krikbuzz-live-api-mkfp.onrender.com/
+- **Live Project URL:** https://krikbuzz-live-orcin.vercel.app/
 
 Open the live link directly to access the live cricket dashboard in **Guest Mode** without signing in—including the live scoreboard, ball-by-ball commentary, scorecard, match insights, Ask AI, and public leaderboard. Signing in is optional and only required for submitting predictions and sending fan chat messages.
 
@@ -51,7 +51,7 @@ See [.env.example](.env.example) for safe placeholders:
 | `NODE_VERSION` | Render | Set to `22` / `22.14.0` (required for `node:sqlite`) |
 | `PORT` | Optional | Server port (Render injects this automatically; default `3000`) |
 | `HOST` | Optional | Bind host (default `0.0.0.0`) |
-| `ALLOWED_ORIGINS` | Prod | Comma-separated CORS origins (e.g. `https://krikbuzz-live.vercel.app`) |
+| `ALLOWED_ORIGINS` | Prod | Comma-separated CORS origins (e.g. `https://krikbuzz-live-orcin.vercel.app`) |
 | `JWT_SECRET` | Prod | HMAC-SHA256 signing secret (minimum 24 chars; auto-generated in `render.yaml`) |
 | `DB_PATH` | Optional | SQLite file path (default `./data/krikbuzz.db`) |
 | `SIM_INTERVAL_MS` | Optional | Live demo ball interval in ms (default `2500`) |

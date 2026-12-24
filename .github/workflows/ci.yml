@@ -26,7 +26,7 @@ jobs:
         run: npm --prefix client ci
 
       - name: Type-check client
-        run: npm --prefix client exec tsc -- -p tsconfig.json --noEmit
+        run: npm --prefix client exec tsc -- -p client/tsconfig.json --noEmit
 
       - name: Build client
         run: npm run build

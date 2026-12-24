@@ -15,7 +15,7 @@
     "test:scenarios": "node --test tests/scenarios.test.js",
     "test:all": "node --test tests/unit.test.js tests/contract.test.js tests/guest-access.test.js tests/scenarios.test.js",
     "test:load": "node tests/load-50-clients.js",
-    "typecheck": "npm --prefix client exec tsc -- -p tsconfig.json --noEmit"
+    "typecheck": "npm --prefix client exec tsc -- -p client/tsconfig.json --noEmit"
   },
   "dependencies": {
     "cors": "^2.8.5",

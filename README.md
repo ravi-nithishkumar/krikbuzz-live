@@ -19,6 +19,22 @@ Open the frontend link directly to access the live cricket dashboard in **Guest 
 - **Fan Chat Moderation:** Rate-limited to `5 messages / 10 seconds` per user (`429` + `Retry-After`) with AI moderation blocking abusive content (`422`).
 - **Grounded AI with Deterministic Fallback:** One-line ball commentary runs asynchronously from ball facts only. "Ask the Match" answers strictly from stored DB data and refuses unsupported questions. When no LLM API key is configured, all AI features use the deterministic grounded fallback engine with zero hallucinated stats.
 
+## Feature Status
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Public Guest Mode (no mandatory login) | **Done** | Opens directly to the live match dashboard with Guest Mode indicators |
+| Auth & RBAC (`fan` / `moderator` / `admin`) | **Done** | `scrypt` hashing + HS256 JWT; signup forced to `fan`; server-enforced |
+| Always-Live Match Simulator & Cycle Reset | **Done** | `demo` match updates every 2.5s; clean reset across cycles (`tests/cycle-reset.test.js`) |
+| WebSocket Hub & Ordered Reconnect Replay | **Done** | `/ws?matchId=demo&since=<seq>` replays missed balls without gaps/duplicates |
+| Over Predictions & Live Leaderboard | **Done** | One pick per fan/over, locked on start (`409`), `+10`/`+3`/`0` scoring |
+| Fan Chat, Rate Limiting & AI Moderation | **Done** | `5 msgs / 10s` (`429`), abuse blocked (`422`), mute/delete for mod/admin |
+| Grounded AI Commentary & Ask the Match | **Done** | Async commentary, scope guard, numeric anti-hallucination check, deterministic fallback |
+| Split Vercel + Render Production Deployment | **Done** | Vercel hosts `client/`; Render hosts API, WS, and simulator |
+| GitHub Actions CI (`Node 22`) | **Done** | Runs installs, `tsc --noEmit`, `npm run build`, and server tests on every push |
+| PostgreSQL Runtime Adapter | **Planned** | Target schema ready in `server/migrations/001_init_postgres.sql`; runtime uses `node:sqlite` (WAL) |
+| Redis Pub/Sub Multi-Node WS Scaling | **Planned** | Optional hook in `server/hub.js` + reference `docker-compose.yml` |
+
 ## Quick Start
 
 Requires **Node.js `>= 22.5.0`** (uses built-in `node:sqlite`).
@@ -110,11 +126,14 @@ npm run test:load
 ```
 
 ### Latest Recorded Test Results (Local Sandbox)
-- `tests/unit.test.js`: **10/10 passed**
-- `tests/contract.test.js`: **1/1 passed**
-- `tests/guest-access.test.js`: **1/1 passed**
-- `tests/scenarios.test.js`: **1/1 passed**
-- `tests/load-50-clients.js`: **PASS** — `50/50` connected (`0` failures, `0` errors), `150/150` balls delivered (`0` missing, `0` duplicates, `0` out-of-order), latency `p50=57ms | p95=65ms | p99=66ms | max=66ms` (limit `1000ms`), reconnect replay `since=1` returned `[2, 3]`, `RSS=73.2MB`, `Heap=16.7MB`.
+- `npm run test:all` (**14/14 passed**):
+  - `tests/unit.test.js`: **10/10 passed**
+  - `tests/contract.test.js`: **1/1 passed**
+  - `tests/guest-access.test.js`: **1/1 passed**
+  - `tests/scenarios.test.js`: **1/1 passed**
+  - `tests/cycle-reset.test.js`: **1/1 passed**
+- `npm run typecheck`: **PASS** (`0` errors)
+- `tests/load-50-clients.js`: **PASS** — `50/50` connected (`0` failures, `0` errors), `150/150` balls delivered (`0` missing, `0` duplicates, `0` out-of-order), latency `p50=61ms | p95=73ms | p99=74ms | max=74ms` (limit `1000ms`), reconnect replay `since=1` returned `[2, 3]`, `RSS=74.1MB`, `Heap=16.6MB`.
 
 ## Deployment Notes
 - **Render Backend:** See [render.yaml](render.yaml) and [.node-version](.node-version). Two root causes identified in the config were:

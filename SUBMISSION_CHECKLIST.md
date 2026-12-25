@@ -9,39 +9,36 @@
 
 ### Already Completed & Verified in Codebase
 - [x] **M1 Auth & Roles:** `scrypt` password hashing with per-user random salt, HS256 JWT access + refresh tokens (`POST /api/auth/refresh`), `alg === 'HS256'` check, public signup forced to `fan`, server-side `fan` / `moderator` / `admin` RBAC.
-- [x] **M2 Live Feed & Data Model:** Always-live `demo` match (`SIM_INTERVAL_MS=2500`, loops forever), unique increasing `seq` (`UNIQUE(match_id, seq)`), legal-only overs, extras, strike rotation, partnership, chase projection capped at `target`, and verified scorecard totals.
+- [x] **M2 Live Feed & Data Model:** Always-live `demo` match (`SIM_INTERVAL_MS=2500`, clean cycle reset after completion), unique increasing `seq` (`UNIQUE(match_id, seq)`), legal-only overs, extras, strike rotation, partnership, chase projection capped at `target`, and verified scorecard totals.
 - [x] **M3 Realtime Hub & Replay:** Native WebSocket (`ws`) at `/ws?matchId=<id>&since=<seq>`, ordered reconnect replay before live frames, deduplication via `lastSentSeq`, live viewer presence count, **50/50 clients delivered under 100ms**.
 - [x] **M4 Predictions & Leaderboard:** `0-5`, `6-10`, `11+` buckets, one prediction per fan per over, server-side locking once over starts (`409`), deterministic scoring (`+10` exact / `+3` adjacent), live leaderboard with `accuracyPct`.
 - [x] **M5 Fan Chat & Moderation:** Realtime chat with DB persistence, sliding-window rate limit (`5 msgs / 10s` → `429`), AI moderation blocking abuse (`422`), mute/unmute (`muted_users`), moderator/admin delete (`DELETE /api/matches/:id/chat/:msgId`).
-- [x] **M6 Grounded AI:** Non-blocking per-ball commentary, transparent `baseline-v1` win probability & projected score with `generatedAt` timestamp, scope-guarded "Ask the Match" with numeric anti-hallucination gate, graceful fallback when LLM API keys are unset, mocked Gemini tests passing.
-- [x] **M7 Mobile UI & A11y:** Dark navy broadcast scoreboard (progress bar, Current Batsmen card, Current Bowler card, Share Insight button), 6 tabs, loading/empty/error states, `aria-live`, keyboard tab navigation.
+- [x] **M6 Grounded AI:** Non-blocking per-ball commentary, transparent `baseline-v1` win probability & projected score, scope-guarded "Ask the Match" with numeric anti-hallucination gate, graceful fallback when LLM API keys are unset, mocked Gemini tests passing.
+- [x] **M7 Mobile UI, Guest Mode & A11y:** Direct public Guest Mode dashboard (no mandatory login), dark navy broadcast scoreboard (progress bar, Current Batsmen card, Current Bowler card, Share Insight button), 6 tabs, loading/empty/error states, `aria-live`, keyboard tab navigation.
 - [x] **Bonus:** PWA offline scorecard (`sw.js`, `manifest.webmanifest`, `localStorage` fallback), browser wicket push notifications, Voice "Ask the Match" (Web Speech API), AI innings summaries (G2).
-- [x] **Security Hardening:** `x-powered-by` disabled, security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`), configurable `ALLOWED_ORIGINS` production CORS, `VITE_API_URL` / `VITE_WS_URL` support for split Vercel + backend deployments, parameterized SQL, 0 leaked secrets.
-- [x] **Automated Tests:** Unit (`10/10`), Contract (`1/1`), Scenarios A–I (`1/1`), 50-client Load Test (`50/50`, `< 100ms`).
-- [x] **GitHub Repo:** Pushed with 7 clean commits to `https://github.com/ravi-nithishkumar/krikbuzz-live`.
+- [x] **Security Hardening:** `x-powered-by` disabled, security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`), JSON 404 for unknown `/api/*` routes, CORS scoped to `/api` allowing `https://krikbuzz-live-orcin.vercel.app`, `VITE_API_URL` / `VITE_WS_URL` support, parameterized SQL, production `JWT_SECRET` fail-fast check, dev defaults disabled in production.
+- [x] **Automated Tests & CI:** Unit (`10/10`), Contract (`1/1`), Guest Access & RBAC (`1/1`), Scenarios A–H (`1/1`), Cycle Reset (`1/1`), 50-client Load Test (`50/50`, `max=74ms`), GitHub Actions CI (`Node 22`).
 
-### Action Required by You Before Final Submission (Dashboard Credentials Needed)
-- [ ] **Deploy Public Backend (Render or Railway/Koyeb):** Connect `ravi-nithishkumar/krikbuzz-live`.
-  - Build command: `npm install && npm --prefix client install && npm run build`
-  - Start command: `npm start`
-  - Health check path: `/api/health`
-- [ ] **Optional Separate Frontend (Vercel):** If deploying `client/` separately, set `VITE_API_URL=https://<your-backend>` and `VITE_WS_URL=wss://<your-backend>`, and set `ALLOWED_ORIGINS=https://<your-vercel-app>.vercel.app` on the backend. (If serving everything from one backend service, leave all three blank — same-origin works automatically.)
-- [ ] **Production Environment Variables (never commit secrets!):**
+### Deployed Production Environment
+- [x] **Frontend (Vercel):** https://krikbuzz-live-orcin.vercel.app/ (Root Directory: `client`, configured with `VITE_API_URL` and `VITE_WS_URL` pointing to Render)
+- [x] **Backend API & WebSocket (Render):** https://krikbuzz-live-api-mkfp.onrender.com/ (Node 22 via `.node-version` & `render.yaml`, build uses `--include=dev`, health check: `/api/health`)
+- [x] **Environment Variables (Production — never commit secrets!):**
   - `NODE_ENV=production`
-  - `JWT_SECRET=<generate a 64-char random hex string>`
-  - `ADMIN_EMAIL=<your-real-admin-email>`
-  - `ADMIN_PASSWORD=<strong-unique-password>`
+  - `NODE_VERSION=22`
+  - `HOST=0.0.0.0`
+  - `JWT_SECRET=<auto-generated or 24+ char random string>`
+  - `ALLOWED_ORIGINS=https://krikbuzz-live-orcin.vercel.app,https://krikbuzz-live.vercel.app`
   - `SIM_INTERVAL_MS=2500`
-  - *(Optional)* `GEMINI_API_KEY` or `GROQ_API_KEY` (enables live LLM commentary & Q&A; grounded fallback works without it)
-  - *(Optional)* `DATABASE_URL` (apply `server/migrations/001_init_postgres.sql` to Supabase / Render Postgres)
-- [ ] **Verify on Public URL:** Open `https://<your-live-url>/api/health` and test login, live score tick, Ask AI, Predictions, Chat, and mobile layout before pasting the link into the submission form.
+  - *(Optional)* `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `MOD_EMAIL` / `MOD_PASSWORD` (required in production only if seeding staff accounts; never use dev defaults)
+  - *(Optional)* `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY` (enables live LLM commentary & Q&A; deterministic grounded fallback works without them)
+  - *(Future scaling)* `DATABASE_URL` (target schema in `server/migrations/001_init_postgres.sql`; runtime currently uses `node:sqlite` in WAL mode)
 
 ---
 
 ## 2. Secure Admin Setup Process
 
-Do **not** keep default credentials (`admin@krikbuzz.live` / `admin123`) in production:
-1. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` as **environment variables** in your hosting dashboard before the first boot.
+Do **not** use development-only default credentials in production (they are disabled automatically when `NODE_ENV=production`):
+1. Set `ADMIN_EMAIL` and a strong unique `ADMIN_PASSWORD` (and optionally `MOD_EMAIL` / `MOD_PASSWORD`) as **environment variables** in your hosting dashboard before the first boot.
 2. On startup, `server/db.js` seeds that account with a `scrypt`-hashed password and random 16-byte salt (idempotent — won't overwrite on restart).
 3. Public `POST /api/auth/signup` **always** assigns `role = 'fan'` server-side; users cannot escalate privileges.
 4. Only an existing `admin` can promote another user via `PATCH /api/admin/users/:id/role`.

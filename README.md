@@ -4,9 +4,12 @@ A mobile-first, real-time cricket match centre featuring public **Guest Mode** b
 
 ## Live Demo
 
-- **Live Project URL:** https://krikbuzz-live-orcin.vercel.app/
+- **Frontend (Vercel):** https://krikbuzz-live-orcin.vercel.app/
+- **Backend API & WebSocket (Render):** https://krikbuzz-live-api-mkfp.onrender.com/
 
-Open the live link directly to access the live cricket dashboard in **Guest Mode** without signing in—including the live scoreboard, ball-by-ball commentary, scorecard, match insights, Ask AI, and public leaderboard. Signing in is optional and only required for submitting predictions and sending fan chat messages.
+Vercel hosts the React + Vite frontend (`client/`), and Render hosts the Node.js/Express backend API, WebSocket hub (`/ws`), and live match simulator (`GET /api/health` for health checks).
+
+Open the frontend link directly to access the live cricket dashboard in **Guest Mode** without signing in—including the live scoreboard, ball-by-ball commentary, scorecard, match insights, Ask AI, and public leaderboard. Signing in is optional and only required for submitting predictions and sending fan chat messages.
 
 ## Key Features
 - **Public Guest Mode:** Opens directly to the Live Match dashboard with a clear Guest Mode indicator and optional **Sign in** button. Guests can view the live scoreboard, ball-by-ball feed, scorecard, match insights, Ask AI, and public leaderboard without signing in.

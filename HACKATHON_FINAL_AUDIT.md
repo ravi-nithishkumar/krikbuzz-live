@@ -76,5 +76,5 @@
 1. Start locally: `npm start` → open `http://localhost:3000`.
 2. Show live score, CRR/RRR, partnership, online viewer count, **Share** button, and animated win probability bar updating every 2.5s.
 3. Switch tabs: **Scorecard** (batting/bowling/FOW), **Predict** (bucket lock + live leaderboard with `accuracyPct`), **Chat** (test moderation `422` & rate limit `429`), **Ask AI** (ask *"Who is the top scorer?"* vs *"What was the ball speed in kmph?"* + Voice mic), **Profile**.
-4. Log in as admin (`admin@krikbuzz.live` / `admin123`) to trigger `+ Six`, `+ Wicket`, or `Full over`.
+4. Log in with your configured admin account (`ADMIN_EMAIL` / `ADMIN_PASSWORD` env vars; dev-only defaults are disabled in production) to trigger `+ Six`, `+ Wicket`, or `Full over`.
 5. Run automated proof: `npm test`, `npm run test:contract`, `node --test tests/scenarios.test.js`, and `npm run test:load`.
